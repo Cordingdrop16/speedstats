@@ -1,0 +1,2047 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="icon" type="image/x-icon" href="static/fav.ico">
+  <title>SpeedStats</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    :root {
+      --bg: #050814;
+      --bg-soft: #0c1224;
+      --fg: #f5f5f5;
+      --accent: #4caf50;
+      --accent-soft: #2e7d32;
+      --danger: #ff5252;
+      --warning: #ffca28;
+      --muted: #9e9e9e;
+      --card: #151b30;
+      --border-subtle: rgba(255, 255, 255, 0.06);
+      --font-main: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    [data-theme="light"] {
+      --bg: #f5f7fb;
+      --bg-soft: #e3e7f3;
+      --fg: #111827;
+      --accent: #2563eb;
+      --accent-soft: #1d4ed8;
+      --danger: #dc2626;
+      --warning: #f59e0b;
+      --muted: #6b7280;
+      --card: #ffffff;
+      --border-subtle: rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #1b2540 0, #050814 55%, #02030a 100%);
+      color: var(--fg);
+      font-family: var(--font-main);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    body[data-theme="light"] {
+      background: radial-gradient(circle at top, #e5edff 0, #f5f7fb 55%, #e5edff 100%);
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1100px;
+      background: rgba(5, 8, 20, 0.9);
+      border-radius: 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+      padding: 16px 16px 18px;
+      border: 1px solid var(--border-subtle);
+      backdrop-filter: blur(18px);
+    }
+
+    body[data-theme="light"] .app {
+      background: rgba(248, 250, 252, 0.96);
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.18);
+    }
+
+    .top-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 10px;
+    }
+
+    .header {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .title {
+      font-size: 1.2rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #e3f2fd;
+    }
+
+    body[data-theme="light"] .title {
+      color: #1e293b;
+    }
+
+    .subtitle {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .field label {
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    select,
+    input[type="text"],
+    input[type="number"] {
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(0, 0, 0, 0.2);
+      color: var(--fg);
+      padding: 4px 10px;
+      font-size: 0.8rem;
+      min-width: 120px;
+      outline: none;
+    }
+
+    body[data-theme="light"] select,
+    body[data-theme="light"] input[type="text"],
+    body[data-theme="light"] input[type="number"] {
+      background: #f9fafb;
+    }
+
+    select:focus,
+    input[type="text"]:focus,
+    input[type="number"]:focus {
+      border-color: var(--accent);
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      transition: background 0.15s ease, transform 0.08s ease, box-shadow 0.15s ease;
+      white-space: nowrap;
+    }
+
+    button:active {
+      transform: translateY(1px);
+      box-shadow: none;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 0 0 1px rgba(76, 175, 80, 0.4), 0 8px 18px rgba(76, 175, 80, 0.45);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-soft);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    body[data-theme="light"] .btn-ghost:hover {
+      background: rgba(15, 23, 42, 0.04);
+    }
+
+    .btn-danger {
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .scramble-card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .scramble-main {
+      flex: 1;
+    }
+
+    .scramble-label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .scramble-text {
+      font-family: "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.9rem;
+      line-height: 1.4;
+      word-wrap: break-word;
+    }
+
+    .scramble-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: flex-end;
+    }
+
+    .main-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 900px) {
+      .main-layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .timer-card {
+      background: radial-gradient(circle at top, #1b2838 0, #050814 60%);
+      border-radius: 18px;
+      padding: 16px 14px 14px;
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    body[data-theme="light"] .timer-card {
+      background: radial-gradient(circle at top, #e5edff 0, #f9fafb 60%);
+    }
+
+    .timer-status {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .timer-status span {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    body[data-theme="light"] .timer-status span {
+      background: rgba(15, 23, 42, 0.04);
+    }
+
+    .timer-display {
+      font-size: 3.4rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      margin: 4px 0 2px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      user-select: none;
+    }
+
+    .timer-display.small {
+      font-size: 2.6rem;
+    }
+
+    .timer-inspection {
+      font-size: 1.1rem;
+      margin-top: 4px;
+      color: var(--muted);
+      min-height: 1.4em;
+    }
+
+    .timer-inspection.warning {
+      color: var(--warning);
+    }
+
+    .timer-inspection.danger {
+      color: var(--danger);
+    }
+
+    .timer-hint {
+      margin-top: 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .timer-hint kbd {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      font-size: 0.75rem;
+      font-family: "SF Mono", Menlo, Consolas, monospace;
+      background: rgba(0, 0, 0, 0.3);
+      margin: 0 2px;
+    }
+
+    body[data-theme="light"] .timer-hint kbd {
+      background: rgba(15, 23, 42, 0.06);
+      border-color: rgba(15, 23, 42, 0.2);
+    }
+
+    .timer-footer {
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .toggle-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .toggle {
+      width: 34px;
+      height: 18px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      position: relative;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    body[data-theme="light"] .toggle {
+      background: rgba(15, 23, 42, 0.16);
+    }
+
+    .toggle-knob {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #fff;
+      transition: transform 0.15s ease;
+    }
+
+    .toggle.on {
+      background: var(--accent);
+    }
+
+    .toggle.on .toggle-knob {
+      transform: translateX(16px);
+    }
+
+    .stats-card {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .stat {
+      background: var(--card);
+      border-radius: 10px;
+      padding: 8px 10px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .stat-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 0.95rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-value.highlight {
+      color: #c5e1a5;
+    }
+
+    body[data-theme="light"] .stat-value.highlight {
+      color: #15803d;
+    }
+
+    .stat-value.muted {
+      color: var(--muted);
+    }
+
+    .solves-card {
+      margin-top: 10px;
+      background: var(--card);
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      padding: 10px 10px 8px;
+      max-height: 230px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .solves-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .solves-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--muted);
+    }
+
+    .solves-list {
+      margin-top: 4px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .solve-row {
+      display: grid;
+      grid-template-columns: 40px 80px 1fr 40px;
+      gap: 6px;
+      align-items: baseline;
+      font-size: 0.8rem;
+      padding: 4px 2px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .solve-row:nth-child(odd) {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    body[data-theme="light"] .solve-row:nth-child(odd) {
+      background: rgba(15, 23, 42, 0.02);
+    }
+
+    .solve-index {
+      color: var(--muted);
+    }
+
+    .solve-time {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .solve-scramble {
+      color: var(--muted);
+      font-size: 0.75rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .solve-flag {
+      text-align: right;
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .badge-pb {
+      border-color: var(--accent);
+      color: #c5e1a5;
+    }
+
+    body[data-theme="light"] .badge-pb {
+      color: #166534;
+    }
+
+    .badge-dnf {
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .badge-plus2 {
+      border-color: var(--warning);
+      color: #ffecb3;
+    }
+
+    body[data-theme="light"] .badge-plus2 {
+      color: #92400e;
+    }
+
+    .empty-state {
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-align: center;
+      padding: 10px 0 6px;
+    }
+
+    /* Graph card */
+
+    .graph-card {
+      background: var(--card);
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      padding: 10px 10px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .graph-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .graph-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--muted);
+    }
+
+    .graph-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .graph-controls input[type="number"] {
+      width: 70px;
+      text-align: right;
+    }
+
+    .graph-controls input[type="range"] {
+      width: 120px;
+    }
+
+    .graph-body {
+      margin-top: 4px;
+      position: relative;
+    }
+
+    .graph-canvas-wrapper {
+      width: 100%;
+      height: 180px;
+      border-radius: 8px;
+      overflow: hidden;
+      background: radial-gradient(circle at top, #111827 0, #020617 60%);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      cursor: crosshair;
+    }
+
+    body[data-theme="light"] .graph-canvas-wrapper {
+      background: radial-gradient(circle at top, #e5edff 0, #e2e8f0 60%);
+      border-color: rgba(15, 23, 42, 0.08);
+    }
+
+    .graph-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: rgba(15, 23, 42, 0.9);
+      color: #e5e7eb;
+      padding: 4px 6px;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      font-family: "SF Mono", Menlo, Consolas, monospace;
+      border: 1px solid rgba(148, 163, 184, 0.8);
+      transform: translate(-50%, -100%);
+      white-space: nowrap;
+      display: none;
+      z-index: 5;
+    }
+
+    body[data-theme="light"] .graph-tooltip {
+      background: rgba(15, 23, 42, 0.96);
+    }
+
+    .graph-footer {
+      margin-top: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+      color: var(--muted);
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .legend-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-right: 8px;
+    }
+
+    .legend-dot span {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+
+    .legend-raw {
+      background: #60a5fa;
+    }
+
+    .legend-avg {
+      background: #22c55e;
+    }
+
+    .legend-goal {
+      background: #f97316;
+    }
+
+    @media (max-width: 640px) {
+      .timer-display {
+        font-size: 2.6rem;
+      }
+      .timer-display.small {
+        font-size: 2.2rem;
+      }
+      .stats-card {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .solve-row {
+        grid-template-columns: 32px 70px 1fr 40px;
+      }
+      .graph-canvas-wrapper {
+        height: 160px;
+      }
+    }
+#channel-ad {
+  position: fixed;
+  bottom: 12px;
+  right: 12px;
+  background: var(--card);
+  color: var(--fg);
+  padding: 6px 12px;
+  font-size: 0.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+  transition: background 0.15s ease;
+}
+
+#channel-ad:hover {
+  background: rgba(255,255,255,0.05);
+}
+  </style>
+</head>
+<body data-theme="dark">
+  <div class="app">
+    <div class="top-row">
+      <div class="header">
+        <div class="title">SpeedStats</div>
+        <div class="subtitle">
+          Multi‑puzzle Speedcube timer with graphing and I'm keeping it completely free.
+        </div>
+      </div>
+<div id="channel-ad">
+  Join our whatsapp channel for support!                                                  
+	Speecube Hub
+</div>
+<div class="stat">
+  <div class="stat-label">Sub Streak</div>
+  <div id="sub-streak" class="stat-value muted">–</div>
+</div>
+
+<div class="stat">
+  <div class="stat-label">Target</div>
+  <input id="sub-target" type="number" step="0.1" value="15.00" />
+</div>
+
+      <div class="controls-row">
+        <div class="field">
+          <label for="puzzle-select">Puzzle</label>
+          <select id="puzzle-select">
+            <option value="3x3">3×3</option>
+            <option value="2x2">2×2</option>
+            <option value="4x4">4×4</option>
+            <option value="oh">3×3 OH</option>
+            <option value="pyraminx">Pyraminx</option>
+            <option value="skewb">Skewb</option>
+            <option value="megaminx">Megaminx</option>
+            <option value="sq1">Square‑1</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="session-select">Session</label>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <select id="session-select"></select>
+            <button id="new-session" class="btn-ghost" title="New session">+</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Theme</label>
+          <button id="theme-toggle" class="btn-ghost">Dark</button>
+        </div>
+        <div class="field">
+          <label>Solves</label>
+          <div id="session-count" class="subtitle">0 solves</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="scramble-card">
+      <div class="scramble-main">
+        <div class="scramble-label">Scramble</div>
+        <div id="scramble" class="scramble-text">Press “New” to generate a scramble.</div>
+      </div>
+      <div class="scramble-actions">
+        <button id="new-scramble" class="btn-primary">New</button>
+        <button id="copy-scramble" class="btn-ghost">Copy</button>
+      </div>
+    </div>
+
+    <div class="main-layout">
+      <div>
+        <div class="timer-card" id="timer-card">
+          <div class="timer-status">
+            <span id="status-label">Idle</span>
+          </div>
+          <div id="timer-display" class="timer-display">0.000</div>
+          <div id="inspection-display" class="timer-inspection"></div>
+          <div class="timer-hint">
+            <div><kbd>Space</kbd> hold to arm • release to start • press again to stop</div>
+            <div style="margin-top: 2px;">Tap anywhere on the timer on mobile to start/stop</div>
+            <div style="margin-top: 2px;">Inspection: 15s (+2 up to 17s, then DNF) when enabled</div>
+          </div>
+          <div class="timer-footer">
+            <div class="toggle-group">
+              <div>Inspection</div>
+              <div id="inspection-toggle" class="toggle">
+                <div class="toggle-knob"></div>
+              </div>
+            </div>
+            <div class="toggle-group">
+              <div>Sound</div>
+              <div id="sound-toggle" class="toggle on">
+                <div class="toggle-knob"></div>
+              </div>
+            </div>
+            <button id="clear-session" class="btn-ghost btn-danger">Clear session</button>
+          </div>
+        </div>
+
+        <div class="stats-card">
+          <div class="stat">
+            <div class="stat-label">PB</div>
+            <div id="stat-pb" class="stat-value muted">–</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Last</div>
+            <div id="stat-last" class="stat-value muted">–</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Ao5</div>
+            <div id="stat-ao5" class="stat-value muted">–</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Ao12</div>
+            <div id="stat-ao12" class="stat-value muted">–</div>
+          </div>
+        </div>
+
+        <div class="solves-card">
+          <div class="solves-header">
+            <div class="solves-title">Solves</div>
+            <div class="subtitle" id="penalty-hint">
+              Click a solve to cycle: normal → +2 → DNF
+            </div>
+          </div>
+          <div id="solves-list" class="solves-list">
+            <div class="empty-state">No solves yet. Generate a scramble and start timing.</div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="graph-card">
+          <div class="graph-header">
+            <div class="graph-title">Graph</div>
+            <div class="graph-controls">
+              <span>Goal (s):</span>
+              <input id="goal-input" type="number" step="0.01" min="0" value="15.00" />
+              <input id="goal-slider" type="range" min="1" max="60" step="0.1" value="15" />
+              <span>Show:</span>
+              <select id="graph-range">
+                <option value="25">Last 25</option>
+                <option value="50" selected>Last 50</option>
+                <option value="100">Last 100</option>
+                <option value="all">All</option>
+              </select>
+            </div>
+          </div>
+          <div class="graph-body">
+            <div class="graph-canvas-wrapper" id="graph-wrapper">
+              <canvas id="graph-canvas"></canvas>
+              <div id="graph-tooltip" class="graph-tooltip"></div>
+            </div>
+          </div>
+          <div class="graph-footer">
+            <div>
+              <span class="legend-dot"><span class="legend-raw"></span>Raw</span>
+              <span class="legend-dot"><span class="legend-avg"></span>Rolling avg</span>
+              <span class="legend-dot"><span class="legend-goal"></span>Goal</span>
+            </div>
+            <div id="graph-info">Hover a point to see details</div>
+          </div>
+        </div>
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <button id="export-session" class="btn-ghost">Export</button>
+          <label class="btn-ghost" style="position:relative;overflow:hidden;cursor:pointer;">
+            Import
+            <input id="import-session" type="file" accept="application/json" style="position:absolute;inset:0;opacity:0;cursor:pointer;" />
+          </label>
+          <div class="subtitle" id="storage-info" style="flex:1;min-width:160px;">
+            Data stored locally in your browser.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    async function createSolveHash(solve) {
+  const data =
+    solve.timeMs + "|" +
+    solve.scramble + "|" +
+    solve.ts + "|" +
+    (solve.penalty || "") + "|" +
+    solve.dnf;
+
+  const buffer = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(data)
+  );
+
+  return Array.from(new Uint8Array(buffer))
+    .map(b => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+function updateTitle(text) {
+  document.title = text + " • SpeedStats";
+}
+``
+    // --- Puzzle definitions & simple scramblers (non-random-state except 2x2/3x3 basic) ---
+    const faces3 = ["U", "D", "L", "R", "F", "B"];
+    const mods = ["", "'", "2"];
+
+    function scramble3x3(len = 20) {
+      let s = [];
+      let last = null, secondLast = null;
+      for (let i = 0; i < len; i++) {
+        let f;
+        do {
+          f = faces3[Math.floor(Math.random() * faces3.length)];
+        } while (f === last || (last && secondLast && f === last && f === secondLast));
+        const m = mods[Math.floor(Math.random() * mods.length)];
+        s.push(f + m);
+        secondLast = last;
+        last = f;
+      }
+      return s.join(" ");
+    }
+
+    function scramble2x2(len = 9) {
+      // same faces, shorter length
+      return scramble3x3(len);
+    }
+
+    function scramble4x4(len = 40) {
+      return scramble3x3(len);
+    }
+
+    function scramblePyraminx(len = 12) {
+      const faces = ["U", "L", "R", "B"];
+      const tips = ["u", "l", "r", "b"];
+      const modsLocal = ["", "'"];
+      let s = [];
+      let last = null;
+      for (let i = 0; i < len; i++) {
+        let f;
+        do {
+          f = faces[Math.floor(Math.random() * faces.length)];
+        } while (f === last);
+        const m = modsLocal[Math.floor(Math.random() * modsLocal.length)];
+        s.push(f + m);
+        last = f;
+      }
+      // add some random tips
+      for (let i = 0; i < 4; i++) {
+        const t = tips[i];
+        const m = modsLocal[Math.floor(Math.random() * modsLocal.length)];
+        s.push(t + m);
+      }
+      return s.join(" ");
+    }
+
+    function scrambleSkewb(len = 15) {
+      const faces = ["U", "R", "L", "B"];
+      const modsLocal = ["", "'"];
+      let s = [];
+      let last = null;
+      for (let i = 0; i < len; i++) {
+        let f;
+        do {
+          f = faces[Math.floor(Math.random() * faces.length)];
+        } while (f === last);
+        const m = modsLocal[Math.floor(Math.random() * modsLocal.length)];
+        s.push(f + m);
+        last = f;
+      }
+      return s.join(" ");
+    }
+
+    function scrambleMegaminx() {
+      // simple placeholder scramble
+      const moves = ["R++", "R--", "D++", "D--"];
+      let s = [];
+      for (let i = 0; i < 70; i++) {
+        s.push(moves[Math.floor(Math.random() * moves.length)]);
+      }
+      return s.join(" ");
+    }
+
+    function scrambleSq1(len = 20) {
+      let s = [];
+      for (let i = 0; i < len; i++) {
+        const top = Math.floor(Math.random() * 12) - 5;
+        const bottom = Math.floor(Math.random() * 12) - 5;
+        s.push(`(${top},${bottom}) /`);
+      }
+      return s.join(" ");
+    }
+
+    function generateScrambleForPuzzle(puzzle) {
+      switch (puzzle) {
+        case "2x2": return scramble2x2();
+        case "3x3": return scramble3x3();
+        case "4x4": return scramble4x4();
+        case "oh": return scramble3x3();
+        case "pyraminx": return scramblePyraminx();
+        case "skewb": return scrambleSkewb();
+        case "megaminx": return scrambleMegaminx();
+        case "sq1": return scrambleSq1();
+        default: return scramble3x3();
+      }
+    }
+
+    // --- Timer state ---
+    const State = {
+      IDLE: "IDLE",
+      READY: "READY",
+      INSPECTION: "INSPECTION",
+      RUNNING: "RUNNING",
+      STOPPED: "STOPPED",
+    };
+
+    let state = State.IDLE;
+    let inspectionEnabled = false;
+    let inspectionStart = null;
+    let inspectionTimerId = null;
+    let solveStart = null;
+    let solveTimerId = null;
+    let currentTimeMs = 0;
+    let currentSolve = null;
+
+    let soundEnabled = true;
+
+    // sessions: { id, name, solvesByPuzzle: { puzzleKey: [solves] } }
+    // solve: { timeMs, penalty, dnf, scramble, ts }
+    let sessions = [];
+    let currentSessionId = null;
+
+    // --- DOM elements ---
+    const scrambleEl = document.getElementById("scramble");
+    const newScrambleBtn = document.getElementById("new-scramble");
+    const copyScrambleBtn = document.getElementById("copy-scramble");
+    const timerDisplayEl = document.getElementById("timer-display");
+    const inspectionDisplayEl = document.getElementById("inspection-display");
+    const statusLabelEl = document.getElementById("status-label");
+    const inspectionToggleEl = document.getElementById("inspection-toggle");
+    const soundToggleEl = document.getElementById("sound-toggle");
+    const clearSessionBtn = document.getElementById("clear-session");
+    const sessionCountEl = document.getElementById("session-count");
+    const solvesListEl = document.getElementById("solves-list");
+    const statPbEl = document.getElementById("stat-pb");
+    const statLastEl = document.getElementById("stat-last");
+    const statAo5El = document.getElementById("stat-ao5");
+    const statAo12El = document.getElementById("stat-ao12");
+    const puzzleSelectEl = document.getElementById("puzzle-select");
+    const sessionSelectEl = document.getElementById("session-select");
+    const newSessionBtn = document.getElementById("new-session");
+    const themeToggleBtn = document.getElementById("theme-toggle");
+    const timerCardEl = document.getElementById("timer-card");
+    const exportBtn = document.getElementById("export-session");
+    const importInput = document.getElementById("import-session");
+    const storageInfoEl = document.getElementById("storage-info");
+
+    // graph elements
+    const graphCanvas = document.getElementById("graph-canvas");
+    const graphWrapper = document.getElementById("graph-wrapper");
+    const graphTooltip = document.getElementById("graph-tooltip");
+    const goalInputEl = document.getElementById("goal-input");
+    const goalSliderEl = document.getElementById("goal-slider");
+    const graphRangeEl = document.getElementById("graph-range");
+    const graphInfoEl = document.getElementById("graph-info");
+
+    // --- Audio (simple beeps using Web Audio) ---
+    let audioCtx = null;
+    function beep(freq = 880, duration = 0.08, type = "sine") {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.3, audioCtx.currentTime + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration + 0.02);
+      } catch (e) {
+        // ignore
+      }
+    }
+function updateSubStreak() {
+  const solves = getCurrentSolves();
+  const target = parseFloat(document.getElementById("sub-target").value);
+  const streakEl = document.getElementById("sub-streak");
+
+  if (!solves.length || !target) {
+    streakEl.textContent = "–";
+    return;
+  }
+
+  let currentStreak = 0;
+  let bestStreak = 0;
+  let runningStreak = 0;
+
+  solves.forEach(s => {
+    const time = effectiveTimeMs(s);
+
+    if (!s.dnf && time < target * 1000) {
+      runningStreak++;
+      if (runningStreak > bestStreak) bestStreak = runningStreak;
+    } else {
+      runningStreak = 0;
+    }
+  });
+
+  // current streak = count backwards
+  for (let i = solves.length - 1; i >= 0; i--) {
+    const s = solves[i];
+    const time = effectiveTimeMs(s);
+
+    if (!s.dnf && time < target * 1000) {
+      currentStreak++;
+    } else {
+      break;
+    }
+  }
+
+  streakEl.textContent = `${currentStreak} 🔥 (best: ${bestStreak})`;
+}
+
+
+    function beepInspection() {
+      beep(880, 0.06, "square");
+    }
+
+    function beepGo() {
+      beep(660, 0.08, "sine");
+    }
+
+    function beepStop() {
+      beep(440, 0.08, "triangle");
+    }
+
+    function beepPenalty() {
+      beep(220, 0.12, "sawtooth");
+    }
+
+    // --- Utility formatting ---
+    function formatTime(ms) {
+      if (ms == null || !isFinite(ms)) return "–";
+      const totalSeconds = ms / 1000;
+      const minutes = Math.floor(totalSeconds / 60);
+      const seconds = totalSeconds % 60;
+      if (minutes > 0) {
+        return (
+          minutes.toString() +
+          ":" +
+          seconds.toFixed(3).padStart(6, "0")
+        );
+      }
+      return seconds.toFixed(3);
+    }
+
+    function effectiveTimeMs(solve) {
+      if (!solve || solve.dnf) return Infinity;
+      return solve.timeMs + (solve.penalty === "+2" ? 2000 : 0);
+    }
+
+    function getCurrentPuzzleKey() {
+      return puzzleSelectEl.value || "3x3";
+    }
+
+    function getCurrentSession() {
+      return sessions.find(s => s.id === currentSessionId) || null;
+    }
+
+    function getCurrentSolves() {
+      const session = getCurrentSession();
+      if (!session) return [];
+      const key = getCurrentPuzzleKey();
+      if (!session.solvesByPuzzle[key]) session.solvesByPuzzle[key] = [];
+      return session.solvesByPuzzle[key];
+    }
+
+    // --- Scramble handling ---
+    function setNewScramble() {
+      const puzzle = getCurrentPuzzleKey();
+      scrambleEl.textContent = generateScrambleForPuzzle(puzzle);
+    }
+
+    newScrambleBtn.addEventListener("click", () => {
+      setNewScramble();
+    });
+
+    copyScrambleBtn.addEventListener("click", async () => {
+      const text = scrambleEl.textContent.trim();
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+        copyScrambleBtn.textContent = "Copied";
+        setTimeout(() => (copyScrambleBtn.textContent = "Copy"), 900);
+      } catch {
+        copyScrambleBtn.textContent = "Error";
+        setTimeout(() => (copyScrambleBtn.textContent = "Copy"), 900);
+      }
+    });
+
+    // --- Toggles ---
+    inspectionToggleEl.addEventListener("click", () => {
+      inspectionEnabled = !inspectionEnabled;
+      inspectionToggleEl.classList.toggle("on", inspectionEnabled);
+    });
+
+    soundToggleEl.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      soundToggleEl.classList.toggle("on", soundEnabled);
+    });
+
+    // Theme
+    function setTheme(theme) {
+      document.body.setAttribute("data-theme", theme);
+      themeToggleBtn.textContent = theme === "dark" ? "Dark" : "Light";
+      try {
+        localStorage.setItem("speedcube-theme", theme);
+      } catch {}
+      drawGraph(); // redraw with new colors
+    }
+
+    themeToggleBtn.addEventListener("click", () => {
+      const current = document.body.getAttribute("data-theme") || "dark";
+      setTheme(current === "dark" ? "light" : "dark");
+    });
+
+    // --- Timer rendering ---
+    function setStatus(text) {
+      statusLabelEl.textContent = text;
+    }
+
+    function renderTimer() {
+      timerDisplayEl.textContent = formatTime(currentTimeMs);
+    }
+
+    function updateInspection() {
+      if (!inspectionStart) return;
+      const elapsed = (performance.now() - inspectionStart) / 1000;
+      const remaining = 15 - elapsed;
+
+      if (remaining >= 0) {
+        inspectionDisplayEl.textContent = remaining.toFixed(1) + "s";
+        inspectionDisplayEl.className = "timer-inspection" +
+          (remaining <= 2 ? " warning" : "");
+      } else if (elapsed <= 17) {
+        inspectionDisplayEl.textContent = "+2";
+        inspectionDisplayEl.className = "timer-inspection warning";
+      } else {
+        inspectionDisplayEl.textContent = "DNF";
+        inspectionDisplayEl.className = "timer-inspection danger";
+      }
+    }
+function renderTimer() {
+  const formatted = formatTime(currentTimeMs);
+  timerDisplayEl.textContent = formatted;
+
+  if (state === State.RUNNING) {
+    updateTitle(formatted);
+  }
+}
+``
+    function startInspection() {
+      inspectionStart = performance.now();
+      inspectionDisplayEl.textContent = "15.0s";
+      inspectionDisplayEl.className = "timer-inspection";
+      setStatus("Inspection");
+      state = State.INSPECTION;
+      if (inspectionTimerId) cancelAnimationFrame(inspectionTimerId);
+
+      const loop = () => {
+        if (state !== State.INSPECTION) return;
+        updateInspection();
+        inspectionTimerId = requestAnimationFrame(loop);
+      };
+      inspectionTimerId = requestAnimationFrame(loop);
+      beepInspection();
+    }
+
+    function clearInspection() {
+      inspectionStart = null;
+      inspectionDisplayEl.textContent = "";
+      inspectionDisplayEl.className = "timer-inspection";
+      if (inspectionTimerId) cancelAnimationFrame(inspectionTimerId);
+      inspectionTimerId = null;
+    }
+
+    function startSolve() {
+      clearInspection();
+      currentTimeMs = 0;
+      renderTimer();
+      solveStart = performance.now();
+      state = State.RUNNING;
+      setStatus("Running");
+      timerDisplayEl.classList.remove("small");
+
+      if (solveTimerId) cancelAnimationFrame(solveTimerId);
+      const loop = () => {
+        if (state !== State.RUNNING) return;
+        currentTimeMs = performance.now() - solveStart;
+        renderTimer();
+        solveTimerId = requestAnimationFrame(loop);
+      };
+      solveTimerId = requestAnimationFrame(loop);
+      beepGo();
+    }
+
+    async function stopSolve() {
+      if (state !== State.RUNNING) return;
+      if (solveTimerId) cancelAnimationFrame(solveTimerId);
+      solveTimerId = null;
+      currentTimeMs = performance.now() - solveStart;
+      renderTimer();
+      state = State.STOPPED;
+      setStatus("Stopped");
+      timerDisplayEl.classList.add("small");
+      beepStop();
+	updateTitle(formatTime(currentTimeMs));
+
+      // Determine inspection penalty
+      let penalty = null;
+      let dnf = false;
+      if (inspectionEnabled && inspectionStart) {
+        const elapsed = (solveStart - inspectionStart) / 1000;
+        if (elapsed > 17) {
+          dnf = true;
+        } else if (elapsed > 15) {
+          penalty = "+2";
+        }
+      }
+
+     currentSolve = {
+  timeMs: currentTimeMs,
+  penalty,
+  dnf,
+  scramble: scrambleEl.textContent.trim(),
+  ts: Date.now(),
+};
+
+currentSolve.verify = await createSolveHash(currentSolve);
+
+      addSolve(currentSolve);
+      setNewScramble();
+      clearInspection();
+    }
+
+    // --- Keyboard controls (spacebar) ---
+    let spaceDown = false;
+
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "Space") {
+        if (e.repeat) return;
+        e.preventDefault();
+        spaceDown = true;
+
+        if (state === State.IDLE || state === State.STOPPED) {
+          setStatus("Ready");
+          state = State.READY;
+          timerDisplayEl.classList.add("small");
+        }
+      }
+    });
+
+    window.addEventListener("keyup", (e) => {
+      if (e.code === "Space") {
+        e.preventDefault();
+        if (!spaceDown) return;
+        spaceDown = false;
+
+        if (state === State.READY) {
+          if (inspectionEnabled) {
+            startInspection();
+          } else {
+            startSolve();
+          }
+        } else if (state === State.INSPECTION) {
+          startSolve();
+        } else if (state === State.RUNNING) {
+          stopSolve();
+        }
+      }
+    });
+
+    // Mobile tap on timer card
+    timerCardEl.addEventListener("click", (e) => {
+      // ignore clicks on buttons/toggles inside
+      const tag = e.target.tagName.toLowerCase();
+      if (tag === "button" || tag === "select" || tag === "input" || e.target.closest(".toggle")) return;
+
+      if (state === State.IDLE || state === State.STOPPED) {
+        setStatus("Ready");
+        state = State.READY;
+        timerDisplayEl.classList.add("small");
+        // immediate start on tap (no hold)
+        if (inspectionEnabled) {
+          startInspection();
+        } else {
+          startSolve();
+        }
+      } else if (state === State.INSPECTION) {
+        startSolve();
+      } else if (state === State.RUNNING) {
+        stopSolve();
+      }
+    });
+
+    // --- Solves + stats ---
+    function addSolve(solve) {
+      const session = getCurrentSession();
+      if (!session) return;
+      const key = getCurrentPuzzleKey();
+      if (!session.solvesByPuzzle[key]) session.solvesByPuzzle[key] = [];
+      session.solvesByPuzzle[key].push(solve);
+      saveSessions();
+      renderSolves();
+      renderStats();
+updateSubStreak();
+      drawGraph();
+    }
+
+    function renderSolves() {
+      const solves = getCurrentSolves();
+      sessionCountEl.textContent =
+        solves.length + (solves.length === 1 ? " solve" : " solves");
+
+      solvesListEl.innerHTML = "";
+      if (solves.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.textContent = "No solves yet. Generate a scramble and start timing.";
+        solvesListEl.appendChild(empty);
+        return;
+      }
+
+      const pbIndex = getPbIndex(solves);
+
+      solves.forEach((s, idx) => {
+        const row = document.createElement("div");
+        row.className = "solve-row";
+
+        const indexEl = document.createElement("div");
+        indexEl.className = "solve-index";
+        indexEl.textContent = "#" + (idx + 1);
+
+        const timeEl = document.createElement("div");
+        timeEl.className = "solve-time";
+        let label = s.dnf ? "DNF" : formatTime(effectiveTimeMs(s));
+        timeEl.textContent = label;
+
+        const scrambleElRow = document.createElement("div");
+        scrambleElRow.className = "solve-scramble";
+        scrambleElRow.textContent = s.scramble;
+
+        const flagEl = document.createElement("div");
+        flagEl.className = "solve-flag";
+
+        if (idx === pbIndex && !s.dnf) {
+          const badge = document.createElement("span");
+          badge.className = "badge badge-pb";
+          badge.textContent = "PB";
+          flagEl.appendChild(badge);
+        }
+
+        if (s.dnf) {
+          const badge = document.createElement("span");
+          badge.className = "badge badge-dnf";
+          badge.textContent = "DNF";
+          flagEl.appendChild(badge);
+        } else if (s.penalty === "+2") {
+          const badge = document.createElement("span");
+          badge.className = "badge badge-plus2";
+          badge.textContent = "+2";
+          flagEl.appendChild(badge);
+        }
+
+        row.appendChild(indexEl);
+        row.appendChild(timeEl);
+        row.appendChild(scrambleElRow);
+        row.appendChild(flagEl);
+
+        // Click row to cycle penalties
+        row.addEventListener("click", () => {
+          cyclePenalty(idx);
+        });
+
+        solvesListEl.appendChild(row);
+      });
+    }
+
+    function cyclePenalty(index) {
+      const solves = getCurrentSolves();
+      const s = solves[index];
+      if (!s) return;
+      if (s.dnf) {
+        s.dnf = false;
+        s.penalty = null;
+      } else if (s.penalty === "+2") {
+        s.dnf = true;
+        s.penalty = null;
+      } else {
+        s.penalty = "+2";
+        s.dnf = false;
+      }
+      beepPenalty();
+      saveSessions();
+      renderSolves();
+      renderStats();
+updateSubStreak();
+      drawGraph();
+    }
+
+    function getPbIndex(solves) {
+      let bestIndex = -1;
+      let bestTime = Infinity;
+      solves.forEach((s, idx) => {
+        const t = effectiveTimeMs(s);
+        if (t < bestTime) {
+          bestTime = t;
+          bestIndex = idx;
+        }
+      });
+      return bestIndex;
+    }
+
+    function averageOfLast(solves, n) {
+      if (solves.length < n) return null;
+      const last = solves.slice(-n);
+      const valid = last.filter((s) => !s.dnf);
+      if (valid.length < n - 1) return null; // at most 1 DNF
+      const times = valid.map(effectiveTimeMs).sort((a, b) => a - b);
+      if (times.length <= 2) return null;
+      const trimmed = times.slice(1, times.length - 1);
+      const sum = trimmed.reduce((a, b) => a + b, 0);
+      return sum / trimmed.length;
+    }
+
+    function renderStats() {
+      const solves = getCurrentSolves();
+
+      // PB
+      const pbIdx = getPbIndex(solves);
+      if (pbIdx === -1 || !isFinite(effectiveTimeMs(solves[pbIdx]))) {
+        statPbEl.textContent = "–";
+        statPbEl.className = "stat-value muted";
+      } else {
+        statPbEl.textContent = formatTime(effectiveTimeMs(solves[pbIdx]));
+        statPbEl.className = "stat-value highlight";
+      }
+
+      // Last
+      const last = solves[solves.length - 1];
+      if (!last) {
+        statLastEl.textContent = "–";
+        statLastEl.className = "stat-value muted";
+      } else {
+        statLastEl.textContent = last.dnf
+          ? "DNF"
+          : formatTime(effectiveTimeMs(last));
+        statLastEl.className = "stat-value";
+      }
+
+      // Ao5
+      const ao5 = averageOfLast(solves, 5);
+      if (ao5 == null || !isFinite(ao5)) {
+        statAo5El.textContent = "–";
+        statAo5El.className = "stat-value muted";
+      } else {
+        statAo5El.textContent = formatTime(ao5);
+        statAo5El.className = "stat-value";
+      }
+
+      // Ao12
+      const ao12 = averageOfLast(solves, 12);
+      if (ao12 == null || !isFinite(ao12)) {
+        statAo12El.textContent = "–";
+        statAo12El.className = "stat-value muted";
+      } else {
+        statAo12El.textContent = formatTime(ao12);
+        statAo12El.className = "stat-value";
+      }
+    }
+
+    // --- Clear session ---
+    clearSessionBtn.addEventListener("click", () => {
+      const session = getCurrentSession();
+      if (!session) return;
+      if (!confirm("Clear all solves in this session for this puzzle?")) return;
+      const key = getCurrentPuzzleKey();
+      session.solvesByPuzzle[key] = [];
+      saveSessions();
+      renderSolves();
+      renderStats();
+updateSubStreak();
+      drawGraph();
+      currentTimeMs = 0;
+      renderTimer();
+      setStatus("Idle");
+      state = State.IDLE;
+      clearInspection();
+      timerDisplayEl.classList.remove("small");
+    });
+
+    // --- Sessions + storage ---
+    function createSession(name) {
+      const id = "s_" + Math.random().toString(36).slice(2);
+      const session = {
+        id,
+        name,
+        solvesByPuzzle: {},
+      };
+      sessions.push(session);
+      currentSessionId = id;
+      saveSessions();
+      renderSessionSelect();
+      return session;
+    }
+
+    function renderSessionSelect() {
+      sessionSelectEl.innerHTML = "";
+      sessions.forEach(s => {
+        const opt = document.createElement("option");
+        opt.value = s.id;
+        opt.textContent = s.name;
+        sessionSelectEl.appendChild(opt);
+      });
+      if (!currentSessionId && sessions[0]) {
+        currentSessionId = sessions[0].id;
+      }
+      if (currentSessionId) {
+        sessionSelectEl.value = currentSessionId;
+      }
+      renderSolves();
+      renderStats();
+updateSubStreak();
+      drawGraph();
+    }
+
+    sessionSelectEl.addEventListener("change", () => {
+      currentSessionId = sessionSelectEl.value;
+      saveSessions();
+      renderSolves();
+      renderStats();
+      drawGraph();
+    });
+
+    newSessionBtn.addEventListener("click", () => {
+      const name = prompt("Session name:", "Session " + (sessions.length + 1));
+      if (!name) return;
+      createSession(name);
+    });
+
+    function saveSessions() {
+      try {
+        const data = {
+          sessions,
+          currentSessionId,
+        };
+        localStorage.setItem("speedcube-sessions-v1", JSON.stringify(data));
+        storageInfoEl.textContent = "Data stored locally in your browser.";
+      } catch (e) {
+        storageInfoEl.textContent = "Storage disabled or full; data may not persist.";
+      }
+    }
+
+    function loadSessions() {
+      try {
+        const raw = localStorage.getItem("speedcube-sessions-v1");
+        if (!raw) {
+          // create default
+          createSession("Default");
+          return;
+        }
+        const data = JSON.parse(raw);
+        sessions = data.sessions || [];
+        currentSessionId = data.currentSessionId || (sessions[0] && sessions[0].id) || null;
+        if (!sessions.length) {
+          createSession("Default");
+        }
+      } catch (e) {
+        sessions = [];
+        currentSessionId = null;
+        createSession("Default");
+      }
+      renderSessionSelect();
+    }
+
+    // --- Export / import ---
+    exportBtn.addEventListener("click", () => {
+      const session = getCurrentSession();
+      if (!session) return;
+      const key = getCurrentPuzzleKey();
+      const payload = {
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        puzzle: key,
+        sessionName: session.name,
+        solves: session.solvesByPuzzle[key] || [],
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `speedcube-${key}-${session.name.replace(/\s+/g, "_")}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+
+    importInput.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (!data || !Array.isArray(data.solves)) {
+            alert("Invalid file format.");
+            return;
+          }
+          const session = getCurrentSession();
+          if (!session) return;
+          const key = data.puzzle || getCurrentPuzzleKey();
+          if (!session.solvesByPuzzle[key]) session.solvesByPuzzle[key] = [];
+          session.solvesByPuzzle[key] = session.solvesByPuzzle[key].concat(data.solves);
+          saveSessions();
+          renderSolves();
+          renderStats();
+updateSubStreak();
+          drawGraph();
+          alert("Imported " + data.solves.length + " solves into current session.");
+        } catch (err) {
+          alert("Failed to import: " + err.message);
+        } finally {
+          importInput.value = "";
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    // --- Graph (Canvas, raw + rolling avg + goal line) ---
+    let graphPoints = []; // {x,y,timeMs,idx,solve}
+    let graphAvgPoints = []; // {x,y,timeMs}
+    let graphGoalLineY = null;
+
+    function resizeCanvasToDisplaySize(canvas) {
+      const rect = canvas.getBoundingClientRect();
+      const width = rect.width;
+      const height = rect.height;
+      if (canvas.width !== width || canvas.height !== height) {
+        canvas.width = width;
+        canvas.height = height;
+      }
+    }
+
+    function getGraphSolves() {
+      const solves = getCurrentSolves().filter(s => !isNaN(effectiveTimeMs(s)));
+      const range = graphRangeEl.value;
+      if (range === "all") return solves;
+      const n = parseInt(range, 10) || 50;
+      return solves.slice(-n);
+    }
+
+    function computeRollingAverage(times, windowSize = 5) {
+      const result = [];
+      for (let i = 0; i < times.length; i++) {
+        const start = Math.max(0, i - windowSize + 1);
+        const slice = times.slice(start, i + 1);
+        const sum = slice.reduce((a, b) => a + b, 0);
+        result.push(sum / slice.length);
+      }
+      return result;
+    }
+
+    function drawGraph() {
+      resizeCanvasToDisplaySize(graphCanvas);
+      const ctx = graphCanvas.getContext("2d");
+      const w = graphCanvas.width;
+      const h = graphCanvas.height;
+
+      ctx.clearRect(0, 0, w, h);
+
+      const solves = getGraphSolves();
+      if (!solves.length) {
+        graphInfoEl.textContent = "No data to display.";
+        graphPoints = [];
+        graphAvgPoints = [];
+        graphTooltip.style.display = "none";
+        return;
+      }
+
+      const times = solves.map(effectiveTimeMs).filter(t => isFinite(t));
+      if (!times.length) {
+        graphInfoEl.textContent = "No valid times.";
+        graphPoints = [];
+        graphAvgPoints = [];
+        graphTooltip.style.display = "none";
+        return;
+      }
+
+      const minTime = Math.min(...times);
+      const maxTime = Math.max(...times);
+      const paddingLeft = 30;
+      const paddingRight = 10;
+      const paddingTop = 10;
+      const paddingBottom = 20;
+
+      const minY = minTime * 0.98;
+      const maxY = maxTime * 1.02;
+
+      const xStep = solves.length > 1
+        ? (w - paddingLeft - paddingRight) / (solves.length - 1)
+        : 0;
+
+      function yForTime(t) {
+        if (maxY === minY) return h / 2;
+        const ratio = (t - minY) / (maxY - minY);
+        return paddingTop + (1 - ratio) * (h - paddingTop - paddingBottom);
+      }
+
+      // background grid
+      ctx.save();
+      const theme = document.body.getAttribute("data-theme") || "dark";
+      ctx.strokeStyle = theme === "dark" ? "rgba(148,163,184,0.25)" : "rgba(148,163,184,0.35)";
+      ctx.lineWidth = 1;
+      ctx.setLineDash([4, 4]);
+
+      const gridLines = 4;
+      for (let i = 0; i <= gridLines; i++) {
+        const y = paddingTop + (i / gridLines) * (h - paddingTop - paddingBottom);
+        ctx.beginPath();
+        ctx.moveTo(paddingLeft, y);
+        ctx.lineTo(w - paddingRight, y);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // goal line
+      const goalSeconds = parseFloat(goalInputEl.value) || 0;
+      const goalMs = goalSeconds * 1000;
+      if (goalMs > 0) {
+        const gy = yForTime(goalMs);
+        graphGoalLineY = gy;
+        ctx.save();
+        ctx.strokeStyle = "#f97316";
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.moveTo(paddingLeft, gy);
+        ctx.lineTo(w - paddingRight, gy);
+        ctx.stroke();
+        ctx.restore();
+      } else {
+        graphGoalLineY = null;
+      }
+
+      // raw points
+      graphPoints = [];
+      ctx.save();
+      ctx.lineWidth = 1.8;
+      ctx.strokeStyle = theme === "dark" ? "#60a5fa" : "#2563eb";
+      ctx.beginPath();
+      solves.forEach((s, i) => {
+        const t = effectiveTimeMs(s);
+        const x = paddingLeft + xStep * i;
+        const y = yForTime(t);
+        graphPoints.push({ x, y, timeMs: t, idx: i, solve: s });
+        if (i === 0) {
+          ctx.moveTo(x, y);
+        } else {
+          // smooth curve: quadratic to midpoints
+          const prev = graphPoints[i - 1];
+          const midX = (prev.x + x) / 2;
+          const midY = (prev.y + y) / 2;
+          ctx.quadraticCurveTo(prev.x, prev.y, midX, midY);
+        }
+      });
+      ctx.stroke();
+
+      // dots
+      ctx.fillStyle = theme === "dark" ? "#60a5fa" : "#2563eb";
+      graphPoints.forEach(p => {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.restore();
+
+      // rolling average (Ao5 style)
+      const avgTimes = computeRollingAverage(times, 5);
+      graphAvgPoints = [];
+      ctx.save();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = theme === "dark" ? "#22c55e" : "#16a34a";
+      ctx.beginPath();
+      avgTimes.forEach((t, i) => {
+        const x = paddingLeft + xStep * i;
+        const y = yForTime(t);
+        graphAvgPoints.push({ x, y, timeMs: t });
+        if (i === 0) {
+          ctx.moveTo(x, y);
+        } else {
+          const prev = graphAvgPoints[i - 1];
+          const midX = (prev.x + x) / 2;
+          const midY = (prev.y + y) / 2;
+          ctx.quadraticCurveTo(prev.x, prev.y, midX, midY);
+        }
+      });
+      ctx.stroke();
+      ctx.restore();
+
+      // axes labels (min/max)
+      ctx.save();
+      ctx.fillStyle = theme === "dark" ? "#9ca3af" : "#4b5563";
+      ctx.font = "10px system-ui";
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      ctx.fillText(formatTime(minY), paddingLeft - 4, yForTime(minY));
+      ctx.fillText(formatTime(maxY), paddingLeft - 4, yForTime(maxY));
+      ctx.restore();
+
+      graphInfoEl.textContent = `Showing ${solves.length} solves (raw + rolling avg).`;
+      graphTooltip.style.display = "none";
+    }
+
+    function handleGraphHover(evt) {
+      const rect = graphCanvas.getBoundingClientRect();
+      const x = evt.clientX - rect.left;
+      const y = evt.clientY - rect.top;
+
+      if (!graphPoints.length) {
+        graphTooltip.style.display = "none";
+        return;
+      }
+
+      let closest = null;
+      let minDist = Infinity;
+      graphPoints.forEach(p => {
+        const dx = p.x - x;
+        const dy = p.y - y;
+        const d = Math.sqrt(dx * dx + dy * dy);
+        if (d < minDist) {
+          minDist = d;
+          closest = p;
+        }
+      });
+
+      if (!closest || minDist > 12) {
+        graphTooltip.style.display = "none";
+        return;
+      }
+
+      const solve = closest.solve;
+      const label = solve.dnf ? "DNF" : formatTime(effectiveTimeMs(solve));
+      graphTooltip.textContent = `#${closest.idx + 1}  ${label}`;
+      graphTooltip.style.left = closest.x + "px";
+      graphTooltip.style.top = closest.y + "px";
+      graphTooltip.style.display = "block";
+    }
+
+    graphCanvas.addEventListener("mousemove", handleGraphHover);
+    graphCanvas.addEventListener("mouseleave", () => {
+      graphTooltip.style.display = "none";
+    });
+
+    // goal input + slider sync
+    goalInputEl.addEventListener("input", () => {
+      const v = parseFloat(goalInputEl.value) || 0;
+      const clamped = Math.max(0, Math.min(60, v));
+      goalSliderEl.value = clamped.toString();
+      drawGraph();
+    });
+
+    goalSliderEl.addEventListener("input", () => {
+      const v = parseFloat(goalSliderEl.value) || 0;
+      goalInputEl.value = v.toFixed(2);
+      drawGraph();
+    });
+
+    graphRangeEl.addEventListener("change", () => {
+      drawGraph();
+    });
+
+    // --- Puzzle change ---
+    puzzleSelectEl.addEventListener("change", () => {
+      setNewScramble();
+      renderSolves();
+      renderStats();
+updateSubStreak();
+      drawGraph();
+    });
+
+    // --- Init ---
+    (function init() {
+      // theme
+      try {
+        const storedTheme = localStorage.getItem("speedcube-theme");
+        if (storedTheme === "light" || storedTheme === "dark") {
+          setTheme(storedTheme);
+        } else {
+          setTheme("dark");
+        }
+      } catch {
+        setTheme("dark");
+      }
+(function init() {
+  // existing stuff...
+
+  const savedTarget = localStorage.getItem("sub-target");
+  if (savedTarget) {
+    document.getElementById("sub-target").value = savedTarget;
+  }
+
+  updateSubStreak();
+})();
+      loadSessions();
+      setNewScramble();
+      renderTimer();
+      renderStats();
+updateSubStreak();
+      renderSolves();
+      // initial goal sync
+      goalInputEl.value = "15.00";
+      goalSliderEl.value = "15";
+      drawGraph();
+    })();
+let sessionSolves = [];
+
+function updateStats() {
+  const times = sessionSolves.map(s => s.time);
+
+  const best = times.length ? Math.min(...times) : null;
+  const mean = times.length ? times.reduce((a,b)=>a+b,0)/times.length : null;
+
+  function ao(n) {
+    if (times.length < n) return null;
+    const last = times.slice(-n);
+    const max = Math.max(...last);
+    const min = Math.min(...last);
+    const trimmed = last.filter(t => t !== max && t !== min);
+    return trimmed.reduce((a,b)=>a+b,0) / trimmed.length;
+  }
+
+  document.getElementById("bestStat").textContent = best?.toFixed(3) ?? "–";
+  document.getElementById("meanStat").textContent = mean?.toFixed(3) ?? "–";
+  document.getElementById("ao5Stat").textContent = ao(5)?.toFixed(3) ?? "–";
+  document.getElementById("ao12Stat").textContent = ao(12)?.toFixed(3) ?? "–";
+}
+const subTargetInput = document.getElementById("sub-target");
+
+
+  </script>
+</body>
+</html>
